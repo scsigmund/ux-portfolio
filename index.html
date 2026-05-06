@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — UX Demo</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f5f5f3;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      .card {
+        background: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 2rem;
+        width: 100%;
+        max-width: 400px;
+      }
+
+      .brand {
+        font-size: 13px;
+        font-weight: 600;
+        color: #888;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+      }
+
+      h1 {
+        font-size: 22px;
+        font-weight: 600;
+        color: #111;
+        margin-bottom: 0.25rem;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        color: #777;
+        margin-bottom: 1.75rem;
+      }
+
+      /* --- FIELDS --- */
+      .field {
+        margin-bottom: 1rem;
+      }
+
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: #444;
+        margin-bottom: 6px;
+      }
+
+      .input-wrap {
+        position: relative;
+      }
+
+      input[type="email"],
+      input[type="password"],
+      input[type="text"] {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        font-size: 14px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background: #fff;
+        color: #111;
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+
+      /* UX: visible focus ring so keyboard users know where they are */
+      input:focus {
+        border-color: #185fa5;
+        box-shadow: 0 0 0 3px rgba(24, 95, 165, 0.15);
+      }
+
+      /* UX: red border to signal something is wrong */
+      input.error {
+        border-color: #e24b4a;
+        box-shadow: 0 0 0 3px rgba(226, 75, 74, 0.12);
+      }
+
+      /* UX: green border once a field is valid */
+      input.success {
+        border-color: #1d9e75;
+      }
+
+      /* password field needs right padding so text doesn't hide behind the toggle button */
+      .pw-input {
+        padding-right: 44px;
+      }
+
+      /* --- SHOW/HIDE PASSWORD TOGGLE --- */
+      .toggle-pw {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #888;
+        font-size: 20px;
+        padding: 0;
+        line-height: 1;
+      }
+
+      .toggle-pw:hover {
+        color: #111;
+      }
+
+      /* --- ERROR MESSAGES --- */
+      /* UX: hidden by default, shown with JS when needed */
+      .error-msg {
+        font-size: 12px;
+        color: #a32d2d;
+        margin-top: 5px;
+        display: none;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .error-msg.visible {
+        display: flex;
+      }
+
+      /* --- FORGOT PASSWORD --- */
+      .forgot {
+        display: block;
+        font-size: 13px;
+        color: #185fa5;
+        text-decoration: none;
+        text-align: right;
+        margin-top: -0.5rem;
+        margin-bottom: 1.25rem;
+      }
+
+      .forgot:hover {
+        text-decoration: underline;
+      }
+
+      /* --- SUBMIT BUTTON --- */
+      .btn-submit {
+        width: 100%;
+        height: 40px;
+        border-radius: 8px;
+        background: #185fa5;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition:
+          background 0.15s,
+          opacity 0.15s;
+      }
+
+      .btn-submit:hover:not(:disabled) {
+        background: #0c447c;
+      }
+
+      /* UX: disabled state while loading so user can't double-submit */
+      .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* --- LOADING SPINNER --- */
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        display: none;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* --- DIVIDER --- */
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 1.25rem 0;
+      }
+
+      .divider::before,
+      .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #eee;
+      }
+
+      .divider span {
+        font-size: 12px;
+        color: #aaa;
+      }
+
+      /* --- SOCIAL BUTTON --- */
+      .btn-social {
+        width: 100%;
+        height: 40px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        background: #fff;
+        color: #111;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background 0.15s;
+      }
+
+      .btn-social:hover {
+        background: #f5f5f5;
+      }
+
+      /* --- SIGN UP LINK --- */
+      .signup {
+        text-align: center;
+        font-size: 13px;
+        color: #777;
+        margin-top: 1.25rem;
+      }
+
+      .signup a {
+        color: #185fa5;
+        text-decoration: none;
+      }
+
+      .signup a:hover {
+        text-decoration: underline;
+      }
+
+      /* --- SUCCESS STATE --- */
+      .success-state {
+        display: none;
+        text-align: center;
+        padding: 1rem 0;
+      }
+
+      .success-state .check {
+        font-size: 40px;
+        margin-bottom: 0.75rem;
+      }
+
+      .success-state p {
+        font-size: 15px;
+        font-weight: 600;
+        color: #111;
+      }
+
+      .success-state small {
+        font-size: 13px;
+        color: #777;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="card">
+      <div class="brand">Acme Corp</div>
+
+      <!-- FORM VIEW -->
+      <div id="form-view">
+        <h1>Welcome back</h1>
+        <p class="subtitle">Sign in to your account</p>
+
+        <!-- Email Field -->
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+          />
+          <div class="error-msg" id="email-error">
+            ⚠ <span id="email-error-text">Enter a valid email address</span>
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              class="pw-input"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <button
+              class="toggle-pw"
+              id="toggle-pw"
+              type="button"
+              aria-label="Show password"
+            >
+              👁
+            </button>
+          </div>
+          <div class="error-msg" id="pw-error">
+            ⚠
+            <span id="pw-error-text"
+              >Password must be at least 8 characters</span
+            >
+          </div>
+        </div>
+
+        <a href="#" class="forgot">Forgot password?</a>
+
+        <button class="btn-submit" id="submit-btn" type="button">
+          <span id="btn-label">Sign in</span>
+          <div class="spinner" id="spinner"></div>
+        </button>
+
+        <div class="divider"><span>or</span></div>
+
+        <button class="btn-social" type="button">
+          🔵 Continue with Google
+        </button>
+
+        <p class="signup">Don't have an account? <a href="#">Sign up</a></p>
+      </div>
+
+      <!-- SUCCESS VIEW (hidden until login succeeds) -->
+      <div class="success-state" id="success-view">
+        <div class="check">✅</div>
+        <p>You're signed in!</p>
+        <small>Redirecting you to your dashboard…</small>
+      </div>
+    </div>
+
+    <script>
+      // --- GRAB ELEMENTS FROM THE PAGE ---
+      const emailInput = document.getElementById("email");
+      const pwInput = document.getElementById("password");
+      const emailError = document.getElementById("email-error");
+      const emailErrorText = document.getElementById("email-error-text");
+      const pwError = document.getElementById("pw-error");
+      const pwErrorText = document.getElementById("pw-error-text");
+      const submitBtn = document.getElementById("submit-btn");
+      const spinner = document.getElementById("spinner");
+      const btnLabel = document.getElementById("btn-label");
+      const toggleBtn = document.getElementById("toggle-pw");
+
+      // --- HELPERS ---
+
+      // Checks if an email looks valid (has @ and a dot after it)
+      function isValidEmail(val) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+      }
+
+      // Shows a red error state on an input with a custom message
+      function showError(input, errorEl, errorTextEl, msg) {
+        input.classList.add("error");
+        input.classList.remove("success");
+        errorTextEl.textContent = msg;
+        errorEl.classList.add("visible");
+      }
+
+      // Removes the error state from an input
+      function clearError(input, errorEl) {
+        input.classList.remove("error");
+        errorEl.classList.remove("visible");
+      }
+
+      // Marks an input as successfully validated
+      function markSuccess(input) {
+        input.classList.add("success");
+        input.classList.remove("error");
+      }
+
+      // --- EMAIL VALIDATION ---
+
+      // UX: validate when user LEAVES the field (blur), not while typing
+      emailInput.addEventListener("blur", () => {
+        const val = emailInput.value.trim();
+        if (!val) {
+          // ✏️ TASK: Change this message to something more human
+          showError(
+            emailInput,
+            emailError,
+            emailErrorText,
+            "Please enter your email address",
+          );
+          return;
+        }
+        if (!isValidEmail(val)) {
+          showError(
+            emailInput,
+            emailError,
+            emailErrorText,
+            "Enter a valid email address",
+          );
+          return;
+        }
+        clearError(emailInput, emailError);
+        markSuccess(emailInput);
+      });
+
+      // UX: as soon as they start fixing it, remove the red immediately
+      emailInput.addEventListener("input", () => {
+        if (emailInput.classList.contains("error")) {
+          clearError(emailInput, emailError);
+        }
+      });
+
+      // --- PASSWORD VALIDATION ---
+
+      pwInput.addEventListener("blur", () => {
+        const val = pwInput.value;
+        if (!val) {
+          showError(pwInput, pwError, pwErrorText, "Password is required");
+          return;
+        }
+        if (val.length < 8) {
+          showError(
+            pwInput,
+            pwError,
+            pwErrorText,
+            "Must be at least 8 characters",
+          );
+          return;
+        }
+        clearError(pwInput, pwError);
+        markSuccess(pwInput);
+      });
+
+      pwInput.addEventListener("input", () => {
+        if (pwInput.classList.contains("error")) {
+          clearError(pwInput, pwError);
+        }
+      });
+
+      // --- SHOW / HIDE PASSWORD ---
+
+      toggleBtn.addEventListener("click", () => {
+        const isHidden = pwInput.type === "password";
+        pwInput.type = isHidden ? "text" : "password";
+        toggleBtn.textContent = isHidden ? "🙈" : "👁";
+        toggleBtn.setAttribute(
+          "aria-label",
+          isHidden ? "Hide password" : "Show password",
+        );
+      });
+
+      // --- FORM SUBMIT ---
+
+      submitBtn.addEventListener("click", () => {
+        const emailVal = emailInput.value.trim();
+        const pwVal = pwInput.value;
+        let valid = true;
+
+        // Validate both fields before submitting
+        if (!emailVal) {
+          showError(
+            emailInput,
+            emailError,
+            emailErrorText,
+            "Email is required",
+          );
+          valid = false;
+        } else if (!isValidEmail(emailVal)) {
+          showError(
+            emailInput,
+            emailError,
+            emailErrorText,
+            "Enter a valid email address",
+          );
+          valid = false;
+        }
+
+        if (!pwVal) {
+          showError(pwInput, pwError, pwErrorText, "Password is required");
+          valid = false;
+        } else if (pwVal.length < 8) {
+          showError(
+            pwInput,
+            pwError,
+            pwErrorText,
+            "Must be at least 8 characters",
+          );
+          valid = false;
+        }
+
+        // Stop here if anything is invalid
+        if (!valid) return;
+
+        // UX: disable button + show spinner so user knows something is happening
+        submitBtn.disabled = true;
+        btnLabel.textContent = "Signing in…";
+        spinner.style.display = "block";
+
+        // Simulating a network request (1.8 seconds)
+        setTimeout(() => {
+          document.getElementById("form-view").style.display = "none";
+          document.getElementById("success-view").style.display = "block";
+        }, 1800);
+      });
+    </script>
+  </body>
+</html>
